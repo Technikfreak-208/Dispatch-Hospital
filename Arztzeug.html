@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Arztzeug – Materialverwaltung</title>
+    <style>
+        :root {
+            --primary: #1e88e5;
+            --primary-light: #e3f2fd;
+            --danger: #e53935;
+            --warning: #fdd835;
+            --ok: #43a047;
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #1f2933;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid #d0d7e2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar h2 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            color: var(--primary);
+        }
+
+        .sidebar small {
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 4px;
+            background: var(--primary);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .sidebar button.secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .sidebar button.danger {
+            background: var(--danger);
+        }
+
+        .sidebar button.warning {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .sidebar button:hover {
+            filter: brightness(0.95);
+        }
+
+        .sidebar hr {
+            margin: 12px 0;
+            border: none;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .sidebar input, .sidebar select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .box {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .material-item {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .material-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
+
+        .badge.kategorie {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .badge.kritisch {
+            background: #ffebee;
+            color: var(--danger);
+        }
+
+        .badge.ablauf {
+            background: #fff8e1;
+            color: #f57f17;
+        }
+
+        .badge.ok {
+            background: #e8f5e9;
+            color: var(--ok);
+        }
+
+        .material-actions button {
+            margin-right: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-plus {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-minus {
+            background: #e5e7eb;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-edit {
+            background: #10b981;
+            color: white;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .row > .col {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .kritisch-bg {
+            background: #ffebee !important;
+            border-color: #ffcdd2 !important;
+        }
+
+        .ablauf-nahe-bg {
+            background: #fff8e1 !important;
+            border-color: #ffe082 !important;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-title {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 11px;
+            background: #e5e7eb;
+            margin-right: 4px;
+        }
+
+        .raum-item {
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 8px;
+        }
+
+        .raum-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .raum-status-ok {
+            color: var(--ok);
+        }
+
+        .raum-status-kritisch {
+            color: var(--danger);
+        }
+
+        .raum-status-warn {
+            color: #f59e0b;
+        }
+
+        /* Code Blau / Code Weiß */
+
+        body.code-blau {
+            animation: blauBlinken 0.6s infinite alternate;
+        }
+
+        @keyframes blauBlinken {
+            from { background-color: #0d47a1; }
+            to { background-color: #42a5f5; }
+        }
+
+        body.code-blau .box,
+        body.code-blau .sidebar {
+            background: transparent;
+            border-color: rgba(255,255,255,0.4);
+            color: white;
+        }
+
+        body.code-blau h2,
+        body.code-blau h3,
+        body.code-blau p,
+        body.code-blau small,
+        body.code-blau label {
+            color: white !important;
+        }
+
+        body.code-weiss {
+            background: #fffde7;
+        }
+
+        body.code-weiss .sidebar {
+            border-color: #fdd835;
+        }
+
+        body.code-weiss .box {
+            border: 1px solid #fdd835;
+        }
+
+        .code-banner {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-banner-blau {
+            background: rgba(13, 71, 161, 0.9);
+            color: white;
+        }
+
+        .code-banner-weiss {
+            background: #fff9c4;
+            color: #795548;
+        }
+
+        /* Modal für Bearbeiten */
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .modal {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+        }
+
+        /* Mobile */
+
+        @media (max-width: 800px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #d0d7e2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Arztzeug</h2>
+    <small>Materialverwaltung – Klinikmodus</small>
+
+    <button onclick="dashboard()">Dashboard</button>
+    <button onclick="ladeRaumListe()">Räume anzeigen</button>
+    <button onclick="neuerRaum()">Neuen Raum anlegen</button>
+
+    <hr>
+
+    <label for="suche">Suche</label>
+    <input id="suche" placeholder="Name, Kategorie, Notiz..." oninput="sucheMaterial()">
+
+    <label for="filterRaum">Raumfilter</label>
+    <select id="filterRaum" onchange="sucheMaterial()">
+        <option value="">Alle Räume</option>
+    </select>
+
+    <label for="filterKategorie">Kategorie</label>
+    <input id="filterKategorie" placeholder="z.B. Gerät, Instrument" oninput="sucheMaterial()">
+
+    <hr>
+
+    <button class="warning" onclick="codeWeissToggle()">CODE WEISS</button>
+    <button class="danger" onclick="codeBlauToggle()">CODE BLAU</button>
+
+    <hr>
+
+    <button class="secondary" onclick="exportDaten()">Export (JSON)</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">Import (JSON)</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importDaten(event)">
+</div>
+
+<div class="content">
+    <div id="anzeige" class="box">
+        <h2>Willkommen</h2>
+        <p>Wähle links einen Raum, öffne das Dashboard oder lege einen neuen Raum an.</p>
+    </div>
+</div>
+
+<!-- Modal für Material bearbeiten -->
+<div id="editModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Material bearbeiten</h3>
+            <span class="modal-close" onclick="schliesseEditModal()">×</span>
+        </div>
+        <div>
+            <input id="editName" placeholder="Name">
+            <input id="editKategorie" placeholder="Kategorie">
+            <input id="editMenge" type="number" min="0" placeholder="Menge">
+            <input id="editMinimum" type="number" min="0" placeholder="Mindestbestand">
+            <label>Ablaufdatum</label>
+            <input id="editAblauf" type="date">
+            <label>Wartungstermin</label>
+            <input id="editWartung" type="date">
+            <textarea id="editNotiz" rows="3" placeholder="Notiz"></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="schliesseEditModal()">Abbrechen</button>
+            <button class="btn btn-primary" onclick="speichereEdit()">Speichern</button>
+        </div>
+    </div>
+</div>
+
+<!-- Audio (Platzhalter – eigene Dateien Alarm Sound.mp3 / beep.mp3 ins gleiche Verzeichnis legen) -->
+<audio id="alarmTon" loop>
+    <source src="Alarm Sound.mp3" type="audio/mpeg">
+</audio>
+<audio id="piepTon" loop>
+    <source src="beep.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    // ------------------ Datenstruktur ------------------
+
+    let raeume = JSON.parse(localStorage.getItem("raeume_pro")) || {
+        "OP-Raum": [
+            { name: "Skalpell", menge: 1, minimum: 1, kategorie: "Instrument", notiz: "", ablauf: null, wartung: null },
+            { name: "Beatmungsgerät", menge: 1, minimum: 1, kategorie: "Gerät", notiz: "", ablauf: null, wartung: null }
+        ],
+        "Patientenzimmer": [],
+        "Intensivstation": [],
+        "Materiallager": []
+    };
+
+    let aktuellerRaum = null;
+    let editContext = { raum: null, index: null };
+    let codeBlauAktiv = false;
+    let codeWeissAktiv = false;
+
+    function speichere() {
+        localStorage.setItem("raeume_pro", JSON.stringify(raeume));
+        aktualisiereFilterRaum();
+    }
+
+    function aktualisiereFilterRaum() {
+        const select = document.getElementById("filterRaum");
+        const aktuellerWert = select.value;
+        select.innerHTML = '<option value="">Alle Räume</option>';
+        Object.keys(raeume).forEach(r => {
+            const opt = document.createElement("option");
+            opt.value = r;
+            opt.textContent = r;
+            select.appendChild(opt);
+        });
+        if (aktuellerWert && raeume[aktuellerWert]) {
+            select.value = aktuellerWert;
+        }
+    }
+
+    aktualisiereFilterRaum();
+
+    // ------------------ Räume ------------------
+
+    function ladeRaumListe() {
+        aktuellerRaum = null;
+        let html = "<h2>Räume</h2>";
+
+        Object.keys(raeume).forEach(name => {
+            const mat = raeume[name];
+            const anzahl = mat.length;
+            const kritisch = mat.some(m => m.menge < (m.minimum || 0));
+            const ablaufNahe = mat.some(m => istAblaufNahe(m.ablauf));
+            let statusText = "OK";
+            let statusClass = "raum-status-ok";
+            if (kritisch) {
+                statusText = "Kritisch";
+                statusClass = "raum-status-kritisch";
+            } else if (ablaufNahe) {
+                statusText = "Warnung";
+                statusClass = "raum-status-warn";
+            }
+
+            html += `
+                <div class="raum-item">
+                    <div class="raum-header">
+                        <div>
+                            <strong>${name}</strong><br>
+                            <small>${anzahl} Materialien</small>
+                        </div>
+                        <div>
+                            <span class="${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div style="margin-top:6px;">
+                        <button class="btn-small" onclick="raumOeffnen('${name}')">Öffnen</button>
+                        <button class="btn-small btn-delete" onclick="raumLoeschen('${name}')">Löschen</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById("anzeige").innerHTML = html;
+    }
+
+    function neuerRaum() {
+        const name = prompt("Name des neuen Raums:");
+        if (!name) return;
+        if (raeume[name]) {
+            alert("Raum existiert bereits.");
+            return;
+        }
+        raeume[name] = [];
+        speichere();
+        ladeRaumListe();
+    }
+
+    function raumLoeschen(name) {
+        if (!confirm("Raum wirklich löschen?")) return;
+        delete raeume[name];
+        speichere();
+        ladeRaumListe();
+    }
+
+    // ------------------ Materialansicht ------------------
+
+    function raumOeffnen(name) {
+        aktuellerRaum = name;
+
+        let html = `
+            <h2>${name}</h2>
+            <div class="row">
+                <div class="col">
+                    <h3>Material hinzufügen</h3>
+                    <input id="materialNeu" placeholder="Materialname">
+                    <input id="kat" placeholder="Kategorie (z.B. Gerät, Instrument)">
+                    <input id="min" type="number" min="0" placeholder="Mindestbestand">
+                    <textarea id="notiz" rows="2" placeholder="Notiz (optional)"></textarea>
+                    <label>Ablaufdatum:</label>
+                    <input id="ablauf" type="date">
+                    <label>Wartungstermin:</label>
+                    <input id="wartung" type="date">
+                    <button onclick="materialHinzufuegen('${name}')">Hinzufügen</button>
+                </div>
+                <div class="col">
+                    <h3>Sortierung</h3>
+                    <select id="sortierung" onchange="raumOeffnen('${name}')">
+                        <option value="name">Name</option>
+                        <option value="menge">Menge</option>
+                        <option value="minimum">Mindestbestand</option>
+                        <option value="ablauf">Ablaufdatum</option>
+                    </select>
+                    <small>Sortierung wirkt auf die Liste unten.</small>
+                </div>
+            </div>
+
+            <h3>Materialliste</h3>
+        `;
+
+        let liste = [...raeume[name]];
+
+        const sort = document.getElementById("sortierung") ? document.getElementById("sortierung").value : "name";
+        liste.sort((a, b) => {
+            if (sort === "name") return (a.name || "").localeCompare(b.name || "");
+            if (sort === "menge") return (a.menge || 0) - (b.menge || 0);
+            if (sort === "minimum") return (a.minimum || 0) - (b.minimum || 0);
+            if (sort === "ablauf") {
+                const da = a.ablauf ? new Date(a.ablauf) : new Date(8640000000000000);
+                const db = b.ablauf ? new Date(b.ablauf) : new Date(8640000000000000);
+                return da - db;
+            }
+            return 0;
+        });
+
+        liste.forEach((m, index) => {
+            const originalIndex = raeume[name].indexOf(m);
+            const kritisch = m.menge < (m.minimum || 0);
+            const ablaufNahe = istAblaufNahe(m.ablauf);
+            const abgelaufen = istAbgelaufen(m.ablauf);
+
+            let extraClass = "";
+            if (kritisch) extraClass = "kritisch-bg";
+            else if (abgelaufen || ablaufNahe) extraClass = "ablauf-nahe-bg";
+
+            let badges = "";
+            if (m.kategorie) badges += `<span class="badge kategorie">${m.kategorie}</span> `;
+            if (kritisch) badges += `<span class="badge kritisch">Bestand kritisch</span> `;
+            if (abgelaufen) badges += `<span class="badge ablauf">Abgelaufen</span> `;
+            else if (ablaufNahe) badges += `<span class="badge ablauf">Läuft bald ab</span> `;
+            if (!kritisch && !abgelaufen && !ablaufNahe) badges += `<span class="badge ok">OK</span>`;
+
+            html += `
+                <div class="material-item ${extraClass}">
+                    <div class="material-header">
+                        <div>
+                            <strong>${m.name}</strong><br>
+                            ${badges}
+                        </div>
+                        <div class="material-actions">
+                            <button class="btn-small btn-edit" onclick="oeffneEditModal('${name}', ${originalIndex})">Bearbeiten</button>
+                            <button class="btn-small btn-delete" onclick="materialLoeschen('${name}', ${originalIndex})">Löschen</button>
+                        </div>
+                    </div>
+                    <div>
+                        Menge: ${m.menge} | Minimum: ${m.minimum || 0}
+                    </div>
+                    <div>
+                        Ablauf: ${m.ablauf || "—"} | Wartung: ${m.wartung || "—"}
+                    </div>
+                    <div>
+                        Notiz: ${m.notiz ? m.notiz : "—"}
+                    </div>
+                    <div style="margin-top:6px;">
+                        <button class="btn-small btn-plus" onclick="mengePlus('${name}', ${originalIndex})">+</button>
+                        <button class="btn-small btn-minus" onclick="mengeMinus('${name}', ${originalIndex})">–</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById("anzeige").innerHTML = html;
+    }
+
+    function materialHinzufuegen(name) {
+        const wert = document.getElementById("materialNeu").value.trim();
+        if (!wert) return;
+
+        const kat = document.getElementById("kat").value.trim();
+        const notiz = document.getElementById("notiz").value.trim();
+        const ablauf = document.getElementById("ablauf").value || null;
+        const wartung = document.getElementById("wartung").value || null;
+        const minimum = parseInt(document.getElementById("min").value || "0", 10);
+
+        // Duplikate: wenn Name schon existiert -> Menge erhöhen
+        const vorhandenes = raeume[name].find(m => m.name.toLowerCase() === wert.toLowerCase());
+        if (vorhandenes) {
+            vorhandenes.menge++;
+            if (minimum > 0) vorhandenes.minimum = minimum;
+        } else {
+            raeume[name].push({
+                name: wert,
+                menge: 1,
+                minimum: minimum,
+                kategorie: kat || "",
+                notiz: notiz || "",
+                ablauf: ablauf,
+                wartung: wartung
+            });
+        }
+
+        speichere();
+        raumOeffnen(name);
+    }
+
+    function materialLoeschen(name, index) {
+        raeume[name].splice(index, 1);
+        speichere();
+        raumOeffnen(name);
+    }
+
+    function mengePlus(raum, index) {
+        raeume[raum][index].menge++;
+        speichere();
+        raumOeffnen(raum);
+    }
+
+    function mengeMinus(raum, index) {
+        if (raeume[raum][index].menge > 0) {
+            raeume[raum][index].menge--;
+        }
+        speichere();
+        raumOeffnen(raum);
+    }
+
+    // ------------------ Bearbeiten (Modal) ------------------
+
+    function oeffneEditModal(raum, index) {
+        editContext.raum = raum;
+        editContext.index = index;
+        const m = raeume[raum][index];
+
+        document.getElementById("editName").value = m.name || "";
+        document.getElementById("editKategorie").value = m.kategorie || "";
+        document.getElementById("editMenge").value = m.menge || 0;
+        document.getElementById("editMinimum").value = m.minimum || 0;
+        document.getElementById("editAblauf").value = m.ablauf || "";
+        document.getElementById("editWartung").value = m.wartung || "";
+        document.getElementById("editNotiz").value = m.notiz || "";
+
+        document.getElementById("editModalBackdrop").style.display = "flex";
+    }
+
+    function schliesseEditModal() {
+        document.getElementById("editModalBackdrop").style.display = "none";
+        editContext = { raum: null, index: null };
+    }
+
+    function speichereEdit() {
+        const r = editContext.raum;
+        const i = editContext.index;
+        if (r === null || i === null) return;
+
+        const m = raeume[r][i];
+        m.name = document.getElementById("editName").value.trim() || m.name;
+        m.kategorie = document.getElementById("editKategorie").value.trim();
+        m.menge = parseInt(document.getElementById("editMenge").value || m.menge, 10);
+        m.minimum = parseInt(document.getElementById("editMinimum").value || 0, 10);
+        m.ablauf = document.getElementById("editAblauf").value || null;
+        m.wartung = document.getElementById("editWartung").value || null;
+        m.notiz = document.getElementById("editNotiz").value.trim();
+
+        speichere();
+        schliesseEditModal();
+        if (aktuellerRaum) raumOeffnen(aktuellerRaum);
+        else dashboard();
+    }
+
+    // ------------------ Suche ------------------
+
+    function sucheMaterial() {
+        const s = document.getElementById("suche").value.toLowerCase();
+        const raumFilter = document.getElementById("filterRaum").value;
+        const katFilter = document.getElementById("filterKategorie").value.toLowerCase();
+
+        let html = "<h2>Suchergebnisse</h2>";
+
+        Object.keys(raeume).forEach(name => {
+            if (raumFilter && name !== raumFilter) return;
+
+            raeume[name].forEach(m => {
+                const matchText =
+                    m.name.toLowerCase().includes(s) ||
+                    (m.kategorie && m.kategorie.toLowerCase().includes(s)) ||
+                    (m.notiz && m.notiz.toLowerCase().includes(s));
+
+                const matchKat = !katFilter || (m.kategorie && m.kategorie.toLowerCase().includes(katFilter));
+
+                if ((s === "" || matchText) && matchKat) {
+                    const kritisch = m.menge < (m.minimum || 0);
+                    const ablaufNahe = istAblaufNahe(m.ablauf);
+                    const abgelaufen = istAbgelaufen(m.ablauf);
+
+                    let badges = "";
+                    if (m.kategorie) badges += `<span class="badge kategorie">${m.kategorie}</span> `;
+                    if (kritisch) badges += `<span class="badge kritisch">Bestand kritisch</span> `;
+                    if (abgelaufen) badges += `<span class="badge ablauf">Abgelaufen</span> `;
+                    else if (ablaufNahe) badges += `<span class="badge ablauf">Läuft bald ab</span> `;
+
+                    html += `
+                        <div class="material-item">
+                            <div class="material-header">
+                                <div>
+                                    <strong>${m.name}</strong><br>
+                                    <small>Raum: ${name}</small><br>
+                                    ${badges}
+                                </div>
+                            </div>
+                            <div>Menge: ${m.menge} | Minimum: ${m.minimum || 0}</div>
+                            <div>Ablauf: ${m.ablauf || "—"} | Wartung: ${m.wartung || "—"}</div>
+                        </div>
+                    `;
+                }
+            });
+        });
+
+        document.getElementById("anzeige").innerHTML = html;
+    }
+
+    // ------------------ Dashboard ------------------
+
+    function dashboard() {
+        let gesamtMaterial = 0;
+        let gesamtKritisch = 0;
+        let gesamtAblaufNahe = 0;
+        let gesamtWartung = 0;
+
+        let kritischListe = [];
+        let ablaufListe = [];
+        let wartungListe = [];
+
+        Object.keys(raeume).forEach(r => {
+            raeume[r].forEach(m => {
+                gesamtMaterial++;
+                const kritisch = m.menge < (m.minimum || 0);
+                const ablaufNahe = istAblaufNahe(m.ablauf);
+                const abgelaufen = istAbgelaufen(m.ablauf);
+                const wartungFaellig = istWartungNahe(m.wartung);
+
+                if (kritisch) {
+                    gesamtKritisch++;
+                    kritischListe.push({ raum: r, material: m });
+                }
+                if (ablaufNahe || abgelaufen) {
+                    gesamtAblaufNahe++;
+                    ablaufListe.push({ raum: r, material: m, abgelaufen });
+                }
+                if (wartungFaellig) {
+                    gesamtWartung++;
+                    wartungListe.push({ raum: r, material: m });
+                }
+            });
+        });
+
+        let html = "<h2>Dashboard</h2>";
+
+        if (codeBlauAktiv) {
+            html += `
+                <div class="code-banner code-banner-blau">
+                    <strong>🚨 CODE BLAU AKTIV</strong>
+                    <span>Medizinischer Notfall – Notfallmaterial prüfen!</span>
+                </div>
+            `;
+        } else if (codeWeissAktiv || gesamtKritisch > 0) {
+            html += `
+                <div class="code-banner code-banner-weiss">
+                    <strong>⚠ CODE WEISS</strong>
+                    <span>Materialengpass erkannt – kritische Bestände prüfen.</span>
+                </div>
+            `;
+        }
+
+        html += `
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Gesamtmaterial</div>
+                    <div class="stat-value">${gesamtMaterial}</div>
+                    <div class="stat-sub">über alle Räume</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Kritische Bestände</div>
+                    <div class="stat-value" style="color:${gesamtKritisch>0? '#e53935':'#43a047'}">${gesamtKritisch}</div>
+                    <div class="stat-sub">unter Mindestbestand</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Ablauf / bald ablaufend</div>
+                    <div class="stat-value">${gesamtAblaufNahe}</div>
+                    <div class="stat-sub">inkl. abgelaufen</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Wartung fällig</div>
+                    <div class="stat-value">${gesamtWartung}</div>
+                    <div class="stat-sub">Geräte mit Termin</div>
+                </div>
+            </div>
+        `;
+
+        html += "<h3>Kritischer Bestand</h3>";
+        if (kritischListe.length === 0) {
+            html += "<p>Keine kritischen Bestände.</p>";
+        } else {
+            kritischListe.forEach(k => {
+                html += `<div class="material-item kritisch-bg">
+                    <strong>${k.material.name}</strong> in <strong>${k.raum}</strong><br>
+                    Menge: ${k.material.menge} | Minimum: ${k.material.minimum || 0}
+                </div>`;
+            });
+        }
+
+        html += "<h3>Ablauf / bald ablaufend</h3>";
+        if (ablaufListe.length === 0) {
+            html += "<p>Keine ablaufenden Materialien.</p>";
+        } else {
+            ablaufListe.forEach(k => {
+                html += `<div class="material-item ablauf-nahe-bg">
+                    <strong>${k.material.name}</strong> in <strong>${k.raum}</strong><br>
+                    Ablauf: ${k.material.ablauf || "—"} ${k.abgelaufen ? "(abgelaufen)" : ""}
+                </div>`;
+            });
+        }
+
+        html += "<h3>Wartung fällig</h3>";
+        if (wartungListe.length === 0) {
+            html += "<p>Keine wartungsfälligen Geräte.</p>";
+        } else {
+            wartungListe.forEach(k => {
+                html += `<div class="material-item">
+                    <strong>${k.material.name}</strong> in <strong>${k.raum}</strong><br>
+                    Wartungstermin: ${k.material.wartung || "—"}
+                </div>`;
+            });
+        }
+
+        document.getElementById("anzeige").innerHTML = html;
+    }
+
+    // ------------------ Code Blau / Code Weiß ------------------
+
+    function codeBlauToggle() {
+        codeBlauAktiv = !codeBlauAktiv;
+        const body = document.body;
+        const alarm = document.getElementById("alarmTon");
+        const piep = document.getElementById("piepTon");
+
+        if (codeBlauAktiv) {
+            codeWeissAktiv = false;
+            body.classList.add("code-blau");
+            body.classList.remove("code-weiss");
+
+            alarm.volume = 0.7;
+            piep.volume = 0.3;
+
+            alarm.currentTime = 0;
+            piep.currentTime = 0;
+
+            alarm.play().catch(()=>{});
+            piep.play().catch(()=>{});
+
+            document.getElementById("anzeige").innerHTML = `
+                <h2>🚨 CODE BLAU AKTIVIERT</h2>
+                <p>Medizinischer Notfall – Notfallmaterial prüfen!</p>
+                <p>Alarm und Monitorpiepen laufen im Hintergrund.</p>
+            `;
+        } else {
+            body.classList.remove("code-blau");
+            alarm.pause();
+            piep.pause();
+            alarm.currentTime = 0;
+            piep.currentTime = 0;
+            dashboard();
+        }
+    }
+
+    function codeWeissToggle() {
+        codeWeissAktiv = !codeWeissAktiv;
+        const body = document.body;
+
+        if (codeWeissAktiv) {
+            codeBlauAktiv = false;
+            body.classList.add("code-weiss");
+            body.classList.remove("code-blau");
+            zeigeCodeWeissAnsicht();
+        } else {
+            body.classList.remove("code-weiss");
+            dashboard();
+        }
+    }
+
+    function zeigeCodeWeissAnsicht() {
+        let kritisch = [];
+
+        Object.keys(raeume).forEach(r => {
+            raeume[r].forEach(m => {
+                if (m.menge < (m.minimum || 0)) kritisch.push({ raum: r, material: m });
+            });
+        });
+
+        let html = `
+            <h2>⚠ CODE WEISS – Materialengpass</h2>
+            <p>Alle Materialien, die unter Mindestbestand liegen.</p>
+        `;
+
+        if (kritisch.length === 0) {
+            html += "<p>Aktuell keine kritischen Bestände.</p>";
+        } else {
+            kritisch.forEach(k => {
+                html += `<div class="material-item kritisch-bg">
+                    <strong>${k.material.name}</strong> in <strong>${k.raum}</strong><br>
+                    Menge: ${k.material.menge} | Minimum: ${k.material.minimum || 0}
+                </div>`;
+            });
+        }
+
+        document.getElementById("anzeige").innerHTML = html;
+    }
+
+    // ------------------ Hilfsfunktionen für Datum ------------------
+
+    function istAblaufNahe(ablauf) {
+        if (!ablauf) return false;
+        const heute = new Date();
+        const d = new Date(ablauf);
+        const diff = d - heute;
+        const tage = diff / (1000 * 60 * 60 * 24);
+        return tage <= 30;
+    }
+
+    function istAbgelaufen(ablauf) {
+        if (!ablauf) return false;
+        const heute = new Date();
+        const d = new Date(ablauf);
+        return d < heute;
+    }
+
+    function istWartungNahe(wartung) {
+        if (!wartung) return false;
+        const heute = new Date();
+        const d = new Date(wartung);
+        const diff = d - heute;
+        const tage = diff / (1000 * 60 * 60 * 24);
+        return tage <= 14;
+    }
+
+    // ------------------ Export / Import ------------------
+
+    function exportDaten() {
+        const dataStr = JSON.stringify(raeume, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "arztzeug_daten.json";
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function importDaten(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (typeof data === "object") {
+                    raeume = data;
+                    speichere();
+                    dashboard();
+                } else {
+                    alert("Ungültiges Datenformat.");
+                }
+            } catch (err) {
+                alert("Fehler beim Import.");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // Startansicht
+    dashboard();
+</script>
+
+</body>
+</html>

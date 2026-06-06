@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Patientenakten</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+        h1 { text-align: center; color: #2c3e50; }
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        th, td { border: 1px solid #ccc; padding: 8px; font-size: 14px; }
+        th { background: #ecf0f1; }
+        button { padding: 5px 10px; margin: 2px; }
+        .edit-input { width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<h1>Patientenakten</h1>
+
+<table id="akten-tabelle">
+    <thead>
+        <tr>
+            <th>Vorname</th>
+            <th>Nachname</th>
+            <th>Geburtsdatum</th>
+            <th>Telefon</th>
+            <th>Aufnahmeart</th>
+            <th>Aktionen</th>
+        </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+
+<script>
+    function geheZuAkte(index) {
+    // Speichere die ID des ausgewählten Patienten
+    localStorage.setItem("aktuelleAkte", index);
+
+    // Weiterleiten zur Arztseite
+    window.location.href = "arzt.html";
+   }
+
+    function ladePatienten() {
+        const eintraege = JSON.parse(localStorage.getItem('patienten')) || [];
+        const tbody = document.querySelector('#akten-tabelle tbody');
+        tbody.innerHTML = '';
+
+        eintraege.forEach((p, index) => {
+            const tr = document.createElement('tr');
+
+            tr.innerHTML = `
+                <td><input class="edit-input" value="${p.vorname}"></td>
+                <td><input class="edit-input" value="${p.nachname}"></td>
+                <td><input class="edit-input" value="${p.geburtsdatum}"></td>
+                <td><input class="edit-input" value="${p.telefon}"></td>
+                <td><input class="edit-input" value="${p.aufnahmeart}"></td>
+                <td>
+                    <button onclick="speichereAenderung(${index}, this)">Speichern</button>
+                    <button onclick="loescheEintrag(${index})">Löschen</button>
+                </td>
+                <td>
+                    <button onclick="geheZuAkte(${index})">Öffnen</button>
+                    <button onclick="loescheEintrag(${index})">Löschen</button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function speichereAenderung(index, button) {
+        const eintraege = JSON.parse(localStorage.getItem('patienten')) || [];
+        const row = button.closest('tr');
+        const inputs = row.querySelectorAll('.edit-input');
+
+        eintraege[index].vorname = inputs[0].value;
+        eintraege[index].nachname = inputs[1].value;
+        eintraege[index].geburtsdatum = inputs[2].value;
+        eintraege[index].telefon = inputs[3].value;
+        eintraege[index].aufnahmeart = inputs[4].value;
+
+        localStorage.setItem('patienten', JSON.stringify(eintraege));
+        alert('Änderungen gespeichert.');
+    }
+
+    function loescheEintrag(index) {
+        const eintraege = JSON.parse(localStorage.getItem('patienten')) || [];
+        eintraege.splice(index, 1);
+        localStorage.setItem('patienten', JSON.stringify(eintraege));
+        ladePatienten();
+    }
+
+    // Beim Laden der Seite alle Einträge anzeigen
+    ladePatienten();
+</script>
+
+</body>
+</html>

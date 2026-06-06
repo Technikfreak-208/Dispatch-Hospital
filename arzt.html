@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Arztakte</title>
+    <style>
+        body { font-family: Arial; background: #f4f6f9; padding: 20px; }
+        .container { background: #fff; padding: 20px; border-radius: 8px; max-width: 600px; margin: auto; }
+        h1 { text-align: center; }
+        textarea, input { width: 100%; padding: 8px; margin-top: 5px; }
+        button { margin-top: 15px; padding: 10px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Arztakte</h1>
+
+    <div id="patientDaten"></div>
+
+    <h3>Ärztliche Notizen</h3>
+    <textarea id="arztNotizen" rows="6"></textarea>
+
+    <h3>Benötigte Maßnahmen / Medikamente</h3>
+    <textarea id="massnahmen" rows="4"></textarea>
+
+    <button onclick="speichern()">Speichern</button>
+    
+    <button onclick="exportPDF()">Akte als PDF exportieren</button>
+
+</div>
+
+<script>
+    function exportPDF() {
+    const patient = patienten[index];
+
+    const inhalt = `
+Patientenakte
+==============================
+
+Name: ${patient.vorname} ${patient.nachname}
+Geburtsdatum: ${patient.geburtsdatum}
+Geschlecht: ${patient.geschlecht}
+Telefon: ${patient.telefon}
+Adresse: ${patient.adresse}
+
+Krankenkasse: ${patient.krankenkasse}
+Versicherungsnummer: ${patient.versicherungsnummer}
+
+Aufnahmeart: ${patient.aufnahmeart}
+Diagnose: ${patient.diagnose}
+
+Ärztliche Notizen:
+${patient.arztNotizen || "-"}
+
+Benötigte Maßnahmen / Medikamente:
+${patient.massnahmen || "-"}
+`;
+
+    const blob = new Blob([inhalt], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Akte_${patient.vorname}_${patient.nachname}.pdf`;
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+    const index = localStorage.getItem("aktuelleAkte");
+    const patienten = JSON.parse(localStorage.getItem("patienten")) || [];
+    const patient = patienten[index];
+
+    // Patientendaten anzeigen
+    document.getElementById("patientDaten").innerHTML = `
+        <p><strong>Name:</strong> ${patient.vorname} ${patient.nachname}</p>
+        <p><strong>Geburtsdatum:</strong> ${patient.geburtsdatum}</p>
+        <p><strong>Diagnose:</strong> ${patient.diagnose}</p>
+        <p><strong>Aufnahmeart:</strong> ${patient.aufnahmeart}</p>
+    `;
+
+    // Falls schon Daten existieren, laden
+    document.getElementById("arztNotizen").value = patient.arztNotizen || "";
+    document.getElementById("massnahmen").value = patient.massnahmen || "";
+
+    function speichern() {
+        patienten[index].arztNotizen = document.getElementById("arztNotizen").value;
+        patienten[index].massnahmen = document.getElementById("massnahmen").value;
+
+        localStorage.setItem("patienten", JSON.stringify(patienten));
+        alert("Ärztliche Daten gespeichert");
+    }
+    
+</script>
+
+</body>
+</html>

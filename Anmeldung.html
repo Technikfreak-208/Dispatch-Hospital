@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Krankenhaus Anmeldesystem</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #219150;
+        }
+
+        .info {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<button onclick="window.location.href='akte.html'">
+    Patientenakten ansehen
+</button>
+<div style="position: absolute; left: 20px; top: 20px;">
+    <button onclick="window.location.href='Arztzeug.html'">Arztzeug</button>
+</div>
+
+
+<div class="container">
+    <h1>Patientenanmeldung</h1>
+
+    <form action="#" method="post">
+        <!-- Persönliche Daten -->
+        <div class="form-group">
+            <label for="vorname">Vorname</label>
+            <input type="text" id="vorname" name="vorname" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nachname">Nachname</label>
+            <input type="text" id="nachname" name="nachname" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="geburtsdatum">Geburtsdatum</label>
+                <input type="date" id="geburtsdatum" name="geburtsdatum" required>
+            </div>
+            <div class="form-group">
+                <label for="geschlecht">Geschlecht</label>
+                <select id="geschlecht" name="geschlecht" required>
+                    <option value="">Bitte wählen</option>
+                    <option value="m">Männlich</option>
+                    <option value="w">Weiblich</option>
+                    <option value="d">Divers</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Kontakt -->
+        <div class="form-group">
+            <label for="telefon">Telefonnummer</label>
+            <input type="tel" id="telefon" name="telefon" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">E-Mail</label>
+            <input type="email" id="email" name="email">
+        </div>
+
+        <!-- Adresse -->
+        <div class="form-group">
+            <label for="adresse">Adresse</label>
+            <input type="text" id="adresse" name="adresse" required>
+        </div>
+
+        <!-- Versicherungsdaten -->
+        <div class="form-group">
+            <label for="krankenkasse">Krankenkasse</label>
+            <input type="text" id="krankenkasse" name="krankenkasse" required>
+        </div>
+
+        <div class="form-group">
+            <label for="versicherungsnummer">Versicherungsnummer</label>
+            <input type="text" id="versicherungsnummer" name="versicherungsnummer" required>
+        </div>
+        
+        <!-- Grund der Anmeldung -->
+        <div class="form-group">
+            <label for="aufnahmeart">Art der Aufnahme</label>
+            <select id="aufnahmeart" name="aufnahmeart" required>
+                <option value="">Bitte wählen</option>
+                <option value="notfall">Notfall</option>
+                <option value="stationaer">Stationäre Aufnahme</option>
+                <option value="ambulant">Ambulante Behandlung</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="diagnose">Vorläufige Diagnose / Beschwerden</label>
+            <textarea id="diagnose" name="diagnose" rows="3" required></textarea>
+        </div>
+
+        <!-- Kontaktperson -->
+        <div class="form-group">
+            <label for="kontaktperson">Notfall-Kontaktperson</label>
+            <input type="text" id="kontaktperson" name="kontaktperson">
+        </div>
+
+        <div class="form-group">
+            <label for="kontaktperson_telefon">Telefon der Kontaktperson</label>
+            <input type="tel" id="kontaktperson_telefon" name="kontaktperson_telefon">
+        </div>
+
+        <!-- Einwilligung -->
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="datenschutz" required>
+                Ich bestätige, dass meine Daten korrekt sind und der Verarbeitung zustimme.
+            </label>
+        </div>
+
+        <button type="submit">Anmeldung absenden</button>
+
+        <p class="info">
+            Hinweis: Dies ist nur ein Beispiel-Formular. Die Daten werden aktuell nicht gespeichert.
+        </p>
+    </form>
+</div>
+  <script>
+    // Beim Absenden speichern statt "nur" abschicken
+    const form = document.querySelector('form');
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault(); // Verhindert normales Abschicken
+
+        // Formulardaten einsammeln
+        const data = {
+            vorname: document.getElementById('vorname').value,
+            nachname: document.getElementById('nachname').value,
+            geburtsdatum: document.getElementById('geburtsdatum').value,
+            geschlecht: document.getElementById('geschlecht').value,
+            telefon: document.getElementById('telefon').value,
+            email: document.getElementById('email').value,
+            adresse: document.getElementById('adresse').value,
+            krankenkasse: document.getElementById('krankenkasse').value,
+            versicherungsnummer: document.getElementById('versicherungsnummer').value,
+            aufnahmeart: document.getElementById('aufnahmeart').value,
+            diagnose: document.getElementById('diagnose').value,
+            kontaktperson: document.getElementById('kontaktperson').value,
+            kontaktperson_telefon: document.getElementById('kontaktperson_telefon').value,
+            id: Date.now() // einfache eindeutige ID
+        };
+
+        // Bisherige Einträge laden
+        const eintraege = JSON.parse(localStorage.getItem('patienten')) || [];
+
+        // Neuen Eintrag hinzufügen
+        eintraege.push(data);
+
+        // Zurück in localStorage speichern
+        localStorage.setItem('patienten', JSON.stringify(eintraege));
+
+        alert('Anmeldung gespeichert!');
+        form.reset();
+    });
+</script>
+
+</body>
+</html>
